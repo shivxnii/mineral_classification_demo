@@ -1,0 +1,11 @@
+README.md
+pyproject.toml
+src/mineral_classifier/config.py
+src/mineral_classifier/inference.py
+src/mineral_classifier/ui.py
+src/mineral_klasifikasi.egg-info/PKG-INFO
+src/mineral_klasifikasi.egg-info/SOURCES.txt
+src/mineral_klasifikasi.egg-info/dependency_links.txt
+src/mineral_klasifikasi.egg-info/requires.txt
+src/mineral_klasifikasi.egg-info/top_level.txt
+tests/test_inference.py

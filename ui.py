@@ -19,9 +19,9 @@ def get_model(model_path: str):
 def build_confidence_chart(class_names: list[str], probabilities: list[float]) -> go.Figure:
     chart = go.Figure([go.Bar(x=class_names, y=probabilities)])
     chart.update_layout(
-        title="Tingkat Keyakinan Prediksi",
-        xaxis_title="Mineral",
-        yaxis_title="Keyakinan",
+        title="Prediction Confidence",
+        xaxis_title="Mineral Class",
+        yaxis_title="Confidence",
         yaxis=dict(range=[0, 1]),
     )
     return chart
@@ -31,19 +31,23 @@ def main() -> None:
     config = load_config()
     st.set_page_config(page_title=config.title)
 
-    st.title("Program Pengenalan Gambar Mineral")
-    st.caption("Upload gambar mineral untuk mendapatkan prediksi kelas dan confidence score.")
+    st.title("Mineral Identification System")
+    st.caption("Upload a mineral image to get the predicted class and confidence score.")
 
-    uploaded_file = st.file_uploader("Upload gambar mineral", type=["jpg", "jpeg", "png"])
+    uploaded_file = st.file_uploader(
+        "Upload Mineral Image",
+        type=["jpg", "jpeg", "png"]
+    )
+
     if uploaded_file is None:
-        st.info("Silakan upload gambar mineral terlebih dahulu.")
+        st.info("Please upload a mineral image first.")
         return
 
     image = preprocess_image(Image.open(uploaded_file), config.image_size)
-    st.image(image, caption="Gambar yang diupload")
+    st.image(image, caption="Uploaded Image")
 
-    if st.button("Deteksi Gambar", type="primary"):
-        with st.spinner("Sedang diproses..."):
+    if st.button("Predict Mineral", type="primary"):
+        with st.spinner("Processing..."):
             with tempfile.TemporaryDirectory() as temp_dir:
                 temp_path = Path(temp_dir) / "input.jpg"
                 image.save(temp_path)
@@ -52,16 +56,24 @@ def main() -> None:
                     model = get_model(str(config.model_path))
                     result = predict(model, temp_path)
                 except Exception as exc:
-                    st.error(f"Prediksi gagal: {exc}")
+                    st.error(f"Prediction failed: {exc}")
                     return
 
         st.success(
-            f"Mineral terdeteksi: **{result.predicted_class}** "
+            f"Detected Mineral: **{result.predicted_class}** "
             f"({result.confidence:.2%} confidence)"
         )
+
         st.plotly_chart(
-            build_confidence_chart(result.class_names, result.probabilities),
+            build_confidence_chart(
+                result.class_names,
+                result.probabilities
+            ),
             use_container_width=True,
         )
 
-    st.caption("Program aplikasi deteksi batuan © 2025")
+    st.caption("Mineral Detection Application © 2025")
+
+
+if __name__ == "__main__":
+    main()
